@@ -1,0 +1,12 @@
+sky:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    host: 127.0.0.1
+    port: 3307
+    database: library_book
+    username: ${SKY_DATASOURCE_USERNAME:root}
+    password: ${SKY_DATASOURCE_PASSWORD}
+
+zyw:
+  jwt:
+    secret: ${JWT_SECRET}

@@ -8,6 +8,11 @@ spring:
     active: dev
   main:
     allow-circular-references: true
+  config:
+    import:
+      - "optional:nacos:common-mysql.yaml?group=${spring.profiles.active:dev}&refreshEnabled=true"
+      - "optional:nacos:common-logging.yaml?group=${spring.profiles.active:dev}&refreshEnabled=true"
+      - "optional:nacos:library-book.yaml?group=${spring.profiles.active:dev}&refreshEnabled=true"
 
   datasource:
     driver-class-name: ${sky.datasource.driver-class-name}
@@ -16,39 +21,45 @@ spring:
     password: ${sky.datasource.password}
   cloud:
     nacos:
-      username: nacos
-      password: "123456"
+      username: ${NACOS_USERNAME:nacos}
+      password: ${NACOS_PASSWORD}
+      config:
+        server-addr: 127.0.0.1:8848
+        group: ${spring.profiles.active:dev}
+        namespace: ${NACOS_NAMESPACE:}
       discovery:
         server-addr: 127.0.0.1:8848
         group: PERSONAL_GROUP
         ip: 127.0.0.1
 
 mybatis:
-  #mapper配置文件（必须与 configuration 同级，放在 configuration 下面不会生效）
+  # 代码结构，留在本地
   mapper-locations: classpath*:mapper/*.xml
   type-aliases-package: com.zjgsu.zyw.enity
-  configuration:
-    #开启驼峰命名
-    map-underscore-to-camel-case: true
+  # 已迁移到 Nacos 的 library-book.yaml
+#  configuration:
+#    map-underscore-to-camel-case: true
 
-logging:
-  level:
-    com:
-      zjgsu.zyw:
-        mapper: debug
-        service: info
-        controller: info
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info
-  endpoint:
-    health:
-      show-details: always
+# 已迁移到 Nacos 的 common-logging.yaml
+#logging:
+#  level:
+#    com:
+#      zjgsu.zyw:
+#        mapper: debug
+#        service: info
+#        controller: info
 
-zyw:
-  jwt:
-    secret: zjgsu-library-management-system-secret-key-2026
-    expire-minutes: 120
+# 已迁移到 Nacos 的 library-book.yaml
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include: health,info,env,loggers,metrics
+#  endpoint:
+#    health:
+#      show-details: always
 
+# 已迁移到 Nacos 的 library-book.yaml
+#zyw:
+#  jwt:
+#    expire-minutes: 120

@@ -8,6 +8,65 @@
 
 仓库用途：存放微服务课程每周作业、代码与文档
 
+## 本地环境变量与密钥（必读）
+
+仓库**不提交生产密码或密钥**。Nacos 管理员密码、MySQL root 密码、JWT 签名密钥通过环境变量注入，模板见根目录 `.env.example` 和 `services/.env.example`。`application-dev.yml` 只保留本地开发用的固定账号（`root/123`、`nacos/123456`），方便直接启动，不得用于 test/prod；`services/db` 中的 `user_svc` / `book_svc` / `borrow_svc` 仅用于本地 Docker 初始化，也不是生产密码。
+
+1. 复制模板（模板只含占位符，可以直接提交）：
+
+   ```powershell
+   # 在仓库根目录启动 compose
+   copy .env.example .env
+
+   # 在 services 目录启动 compose
+   cd services
+   copy .env.example .env
+   ```
+
+2. 打开 `.env`，把 `<...>` 占位符替换为本地值，至少包括：
+
+   | 变量 | 用途 |
+   | --- | --- |
+   | `MYSQL_ROOT_PASSWORD` | MySQL root 密码 |
+   | `SKY_DATASOURCE_PASSWORD` | IDE / Maven 直连数据源密码 |
+   | `JWT_SECRET` | JWT 签名密钥，至少 32 字节 |
+   | `NACOS_PASSWORD` | Nacos 管理员密码 |
+   | `NACOS_AUTH_TOKEN` | Nacos 3 鉴权 token，base64 编码 |
+   | `NACOS_AUTH_IDENTITY_KEY` / `VALUE` | Nacos 服务端身份 |
+
+   `dev` 配置已内置本地账号，直接启动不需要这些变量；运行 `test` profile 前，至少补下面三行，否则会报占位符无法解析：
+
+   ```dotenv
+   JWT_SECRET=<随机字符串，至少 32 字节>
+   SKY_DATASOURCE_USERNAME=root
+   SKY_DATASOURCE_PASSWORD=<与 MYSQL_ROOT_PASSWORD 相同，或本地 MySQL 密码>
+   ```
+
+3. `.env` 已被 `.gitignore` 忽略，不要 `git add`；提交前确认它不在版本库中：
+
+   ```powershell
+   git ls-files | Select-String -Pattern '(^|/)\.env$'
+   git check-ignore -v services/.env
+   ```
+
+   第一条应无输出；第二条应显示命中 `.gitignore` 的规则。
+
+4. **本地 IDE / Maven 启动**时 Spring 不会自动读取 `.env`，需要把变量导入当前 PowerShell 会话：
+
+   ```powershell
+   Get-Content .\services\.env | ForEach-Object {
+     if ($_ -match '^\s*([^#][^=]*)=(.*)$') {
+       Set-Item "Env:$($matches[1].Trim())" $matches[2].Trim()
+     }
+   }
+   ```
+
+   或者在 IDEA 的 Run Configuration 中逐项配置相同变量。
+
+5. 启动顺序不变：先 `docker compose up -d mysql nacos`，再启动各业务服务。
+
+> 历史周作业文档中的 `123456` 等值仅用于演示账号，不代表仓库当前配置；实际密码以本地 `.env` 为准。
+
 ## 图书馆借阅系统
 
 ### 项目简介
@@ -191,7 +250,7 @@ powershell
 
 
 ```
-"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -uroot -p123456 -e "CREATE DATABASE IF NOT EXISTS library DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
+"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -uroot -p"$env:MYSQL_ROOT_PASSWORD" -e "CREATE DATABASE IF NOT EXISTS library DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
 ```
 
 ------
@@ -208,8 +267,8 @@ yaml
 spring:
   datasource:
     url: jdbc:mysql://localhost:3306/library
-    username: "root"
-    password: "123456"
+    username: "${SKY_DATASOURCE_USERNAME:root}"
+    password: "${SKY_DATASOURCE_PASSWORD}"
     driver-class-name: com.mysql.cj.jdbc.Driver
 ```
 
@@ -418,13 +477,13 @@ curl.exe -i -X POST http://localhost:8080/user/admin/page `
 
 # ② 读者 token 调管理端 → 403
 $rt = (Invoke-RestMethod -Uri http://localhost:8080/reader/login -Method POST `
-  -ContentType 'application/json' -Body '{"username":"test_reader01","password":"123456"}').data
+  -ContentType 'application/json' -Body '{"username":"test_reader01","password":"<reader-password>"}').data
 curl.exe -i -X POST http://localhost:8080/user/admin/page `
   -H "Authorization: $rt" -H "Content-Type: application/json" -d '{"page":1,"pageSize":3}'
 
 # ③ 管理员 token 调管理端 → 200
 $at = (Invoke-RestMethod -Uri http://localhost:8080/admin/login -Method POST `
-  -ContentType 'application/json' -Body '{"username":"admin","password":"123456"}').data
+  -ContentType 'application/json' -Body '{"username":"admin","password":"<admin-password>"}').data
 curl.exe -i -X POST http://localhost:8080/user/admin/page `
   -H "Authorization: $at" -H "Content-Type: application/json" -d '{"page":1,"pageSize":3}'
 

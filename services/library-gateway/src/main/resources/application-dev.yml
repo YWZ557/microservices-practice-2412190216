@@ -1,3 +1,9 @@
+spring:
+  cloud:
+    nacos:
+      username: nacos
+      password: "123456"
 
-
-
+zyw:
+  jwt:
+    secret: zjgsu-library-management-system-secret-key-2026

@@ -23,7 +23,12 @@ if [ -f .env ]; then
   env_pwd="$(sed -n 's/^MYSQL_ROOT_PASSWORD=//p' .env | tail -n 1)"
   [ -n "$env_pwd" ] && MYSQL_ROOT_PASSWORD="$env_pwd"
 fi
-MYSQL_ROOT_PASSWORD="${MYSQL_ROOT_PASSWORD:-root123456}"
+MYSQL_ROOT_PASSWORD="${MYSQL_ROOT_PASSWORD:-}"
+
+if [ -z "$MYSQL_ROOT_PASSWORD" ]; then
+  echo "未设置 MYSQL_ROOT_PASSWORD，请在 services/.env 或环境变量中配置"
+  exit 1
+fi
 
 PASS=0
 FAIL=0

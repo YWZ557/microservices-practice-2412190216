@@ -8,6 +8,11 @@ spring:
     active: dev
   main:
     allow-circular-references: true
+  config:
+    import:
+      - "optional:nacos:common-mysql.yaml?group=${spring.profiles.active:dev}&refreshEnabled=true"
+      - "optional:nacos:common-logging.yaml?group=${spring.profiles.active:dev}&refreshEnabled=true"
+      - "optional:nacos:library-borrow.yaml?group=${spring.profiles.active:dev}&refreshEnabled=true"
 
   datasource:
     driver-class-name: ${sky.datasource.driver-class-name}
@@ -16,41 +21,51 @@ spring:
     password: ${sky.datasource.password}
   cloud:
     nacos:
-      username: nacos
-      password: "123456"
+      username: ${NACOS_USERNAME:nacos}
+      password: ${NACOS_PASSWORD}
       discovery:
         server-addr: 127.0.0.1:8848
         group: PERSONAL_GROUP
         ip: 127.0.0.1
-    openfeign:
-      circuitbreaker:
-        enabled: true
-      client:
-        config:
-          default:
-            connectTimeout: 2000
-            readTimeout: 3000
+      config:
+        server-addr: 127.0.0.1:8848
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD}
+        group: ${spring.profiles.active:dev}
+        namespace: ${NACOS_NAMESPACE:}
+    # 已迁移到 Nacos 的 library-borrow.yaml
+#    openfeign:
+#      circuitbreaker:
+#        enabled: true
+#      client:
+#        config:
+#          default:
+#            connectTimeout: 2000
+#            readTimeout: 3000
 mybatis:
-  mapper-locations: classpath*:mapper/**/*.xml   # 原来错放在 configuration 下面，等于没生效
+  # 代码结构，留在本地
+  mapper-locations: classpath*:mapper/**/*.xml
   type-aliases-package: com.zjgsu.zyw.enity
-  configuration:
-    map-underscore-to-camel-case: true
+  # 已迁移到 Nacos 的 library-borrow.yaml
+#  configuration:
+#    map-underscore-to-camel-case: true
 
-logging:
-  level:
-    com.zjgsu.zyw.mapper: debug
-    com.zjgsu.zyw.service: info
-    com.zjgsu.zyw.controller: info
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info
-  endpoint:
-    health:
-      show-details: always
+# 已迁移到 Nacos 的 common-logging.yaml
+#logging:
+#  level:
+#    com.zjgsu.zyw.mapper: debug
+#    com.zjgsu.zyw.service: info
+#    com.zjgsu.zyw.controller: info
 
-zyw:
-  jwt:
-    secret: zjgsu-library-management-system-secret-key-2026
-    expire-minutes: 120
+# 已迁移到 Nacos 的 library-borrow.yaml
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include: health,info,env,loggers,metrics
+#  endpoint:
+#    health:
+#      show-details: always
+
+
+

@@ -6,3 +6,17 @@ sky:
     database: library_borrow
     username: root
     password: 123
+
+spring:
+  cloud:
+    nacos:
+      username: nacos
+      password: "123456"
+      config:
+        username: nacos
+        password: "123456"
+
+zyw:
+  jwt:
+    secret: zjgsu-library-management-system-secret-key-2026
+#    expire-minutes: 120

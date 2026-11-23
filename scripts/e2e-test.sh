@@ -14,11 +14,19 @@ set -uo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR" || exit 1
 
+ENV_FILE="${ENV_FILE:-$ROOT_DIR/services/.env}"
+
+read_env() {
+  [ -f "$ENV_FILE" ] || return 1
+  sed -n "s/^$1=//p" "$ENV_FILE" | tail -n 1
+}
+
 BORROW_BASE="${BORROW_BASE:-http://localhost:8083}"
 USER_BASE="${USER_BASE:-http://localhost:8081}"
 BOOK_BASE="${BOOK_BASE:-http://localhost:8082}"
 READER_USER="${READER_USER:-reader01}"
 READER_PASS="${READER_PASS:-123456}"
+MYSQL_ROOT_PASSWORD="${MYSQL_ROOT_PASSWORD:-$(read_env MYSQL_ROOT_PASSWORD)}"
 BOOK_ID="${BOOK_ID:-1}"
 DUE_DATE="${DUE_DATE:-2026-12-31}"
 
@@ -49,10 +57,16 @@ parse() {
 }
 
 step "0. 重置测试数据"
-docker compose exec -T mysql mysql -uroot -p"${MYSQL_ROOT_PASSWORD:-root123456}" -e "
+if [ -z "$MYSQL_ROOT_PASSWORD" ]; then
+  echo "  跳过（未设置 MYSQL_ROOT_PASSWORD）"
+elif docker compose exec -T mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "
 UPDATE library_book.book SET status='AVAILABLE' WHERE id=${BOOK_ID};
 DELETE FROM library_borrow.borrow_record WHERE book_id=${BOOK_ID};
-" >/dev/null 2>&1 && echo "  book ${BOOK_ID} 已重置" || echo "  跳过（mysql 不可达）"
+" >/dev/null 2>&1; then
+  echo "  book ${BOOK_ID} 已重置"
+else
+  echo "  跳过（mysql 不可达）"
+fi
 
 step "1. 读者登录"
 parse "$(api POST "$USER_BASE/api/reader/login" "{\"username\":\"$READER_USER\",\"password\":\"$READER_PASS\"}")"

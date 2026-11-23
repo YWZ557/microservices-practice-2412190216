@@ -3,10 +3,20 @@ server:
 spring:
   application:
     name: library-gateway
+  profiles:
+    active: dev
+  config:
+    import:
+      - "optional:nacos:common-logging.yaml?group=${spring.profiles.active:dev}&refreshEnabled=true"
+      - "optional:nacos:library-gateway.yaml?group=${spring.profiles.active:dev}&refreshEnabled=true"
   cloud:
     nacos:
-      username: nacos
-      password: "123456"
+      username: ${NACOS_USERNAME:nacos}
+      password: ${NACOS_PASSWORD}
+      config:
+        server-addr: 127.0.0.1:8848
+        group: ${spring.profiles.active:dev}
+        namespace: ${NACOS_NAMESPACE:}
       discovery:
         server-addr: 127.0.0.1:8848
         group: PERSONAL_GROUP
@@ -28,25 +38,25 @@ spring:
               predicates:
                 - Path=/borrow/**
 
-zyw:
-  jwt:
-    secret: zjgsu-library-management-system-secret-key-2026
-    expire-minutes: 120
-  auth:
-    excludePaths:
-      - /admin/login
-      - /reader/login
-      - /reader/loginout
-      - /admin/loginout
-      - /actuator/**
-      - /reader/register
+# 已迁移到 Nacos 的 library-gateway.yaml
+#zyw:
+#  jwt:
+#    expire-minutes: 120
+#  auth:
+#    excludePaths:
+#      - /admin/login
+#      - /reader/login
+#      - /reader/loginout
+#      - /admin/loginout
+#      - /actuator/**
+#      - /reader/register
 
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info
-  endpoint:
-    health:
-      show-details: always
-
+# 已迁移到 Nacos 的 library-gateway.yaml
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include: health,info,env,loggers,metrics
+#  endpoint:
+#    health:
+#      show-details: always

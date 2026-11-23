@@ -18,7 +18,7 @@
 | `account_type` | `ADMIN`（管理员）/ `READER`（读者） |
 | `status` | `1` 正常 / `0` 停用 |
 
-初始化账号：`admin / 123456`（ADMIN）；读者账号可通过 `/reader/register` 注册，
+初始化账号：`admin / <本地管理员密码>`（ADMIN）；读者账号可通过 `/reader/register` 注册，
 或先用管理员在后台创建。
 
 ### 1.2 登录与 token 签发
@@ -32,7 +32,7 @@
 请求体：
 
 ```json
-{"username": "admin", "password": "123456"}
+{"username": "admin", "password": "<admin-password>"}
 ```
 
 校验顺序（任一步失败抛 `BaseException`，全局异常返回 `code = 0`）：

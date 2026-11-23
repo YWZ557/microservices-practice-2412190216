@@ -1,5 +1,8 @@
 # services：Monolith（Feign + Nacos）容器化交付
 
+> 密码与密钥不写入仓库：复制 `services/.env.example` 为 `services/.env` 后填写，
+> 变量清单与本地 IDE 设置方式见根目录 `README.md` 的「本地环境变量与密钥」。
+
 本目录现在是四个独立模块（`library-user` / `library-book` / `library-borrow` /
 `library-gateway`）的 Feign 实现，各模块自带 POM，不再依赖 `monolith-common` / `library-api`。
 旧的 `user-service` / `book-service` / `borrow-service` RestTemplate 版本已删除，
@@ -41,9 +44,9 @@ docker compose ps
 http://127.0.0.1:18080
 ```
 
-Nacos 3 首次访问需要初始化管理员，用户名填 `nacos`，密码填 `.env` 里的
-`NACOS_PASSWORD`（默认 `123456`）。各模块 `application.yaml` 中写的是
-`nacos/123456`，如果不一致，需要改 `.env` 或控制台密码。
+Nacos 3 首次访问需要初始化管理员，用户名填 `nacos`，密码使用 `.env` 里的
+`NACOS_PASSWORD`。各模块 `application.yaml` 通过 `${NACOS_USERNAME}` /
+`${NACOS_PASSWORD}` 读取同一组变量，不再硬编码。
 
 如果业务服务先于管理员初始化启动，日志出现 `403 / user not found`，初始化完成后
 重启一次业务服务即可重新注册：
@@ -93,7 +96,7 @@ MYSQL_PORT=3307 docker compose up -d --build
 手工核对：
 
 ```bash
-docker compose exec -T mysql mysql -uroot -proot123456 -e \
+docker compose exec -T mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e \
   "SELECT COUNT(*) FROM library_book.book;
    SELECT COUNT(*) FROM library_borrow.borrow_record;
    SELECT COUNT(*) FROM library_user.reader;"

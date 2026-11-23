@@ -7,8 +7,13 @@ x-app-env: &app-env
   SKY_DATASOURCE_PORT: "3306"
   SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: nacos:8848
   SPRING_CLOUD_NACOS_DISCOVERY_GROUP: PERSONAL_GROUP
-  SPRING_CLOUD_NACOS_USERNAME: nacos
-  SPRING_CLOUD_NACOS_PASSWORD: ${NACOS_PASSWORD:-123456}
+  SPRING_CLOUD_NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
+  SPRING_CLOUD_NACOS_PASSWORD: ${NACOS_PASSWORD:?请先在 services/.env 中设置 NACOS_PASSWORD}
+  # application.yaml 中的 ${NACOS_USERNAME} / ${NACOS_PASSWORD} 占位符按变量名解析
+  NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
+  NACOS_PASSWORD: ${NACOS_PASSWORD:?请先在 services/.env 中设置 NACOS_PASSWORD}
+  # dev profile 使用 application-dev.yml 中的本地密钥；test profile 需要设置该变量
+  JWT_SECRET: ${JWT_SECRET:-}
 
 services:
 
@@ -23,7 +28,7 @@ services:
       - --default-time-zone=+08:00
     environment:
       TZ: ${TZ:-Asia/Shanghai}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请先在 services/.env 中设置 MYSQL_ROOT_PASSWORD}
       MYSQL_ROOT_HOST: "%"
     ports:
       - "${MYSQL_PORT:-3307}:3306"
