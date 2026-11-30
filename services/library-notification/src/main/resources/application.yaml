@@ -1,0 +1,81 @@
+server:
+  port: 8084
+spring:
+  application:
+    name: library-notification
+  profiles:
+    active: dev
+  main:
+    allow-circular-references: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:127.0.0.1}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:rabbit}
+    password: ${RABBITMQ_PASSWORD:123}
+    listener:
+      simple:
+        acknowledge-mode: auto
+        default-requeue-rejected: false   # 关键：重试耗尽后进 DLX，不重回队列
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1000ms
+  datasource:
+    driver-class-name: ${sky.datasource.driver-class-name}
+    url: jdbc:mysql://${sky.datasource.host}:${sky.datasource.port}/${sky.datasource.database}?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${sky.datasource.username}
+    password: ${sky.datasource.password}
+  cloud:
+    nacos:
+      username: ${NACOS_USERNAME:nacos}
+      password: ${NACOS_PASSWORD:123456}
+      discovery:
+        server-addr: 127.0.0.1:8848
+        group: PERSONAL_GROUP
+        ip: 127.0.0.1
+      config:
+        server-addr: 127.0.0.1:8848
+        username: ${NACOS_USERNAME:nacos}
+        password: "123456"
+        group: ${spring.profiles.active:dev}
+        namespace: ${NACOS_NAMESPACE:}
+    # 已迁移到 Nacos 的 library-borrow.yaml
+#    openfeign:
+#      circuitbreaker:
+#        enabled: true
+#      client:
+#        config:
+#          default:
+#            connectTimeout: 2000
+#            readTimeout: 3000
+mybatis:
+  # 代码结构，留在本地
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.zjgsu.zyw.enity
+  # 通知库未接入 Nacos 配置，下划线转驼峰在本地开启，否则 event_id 映射不到 eventId
+  configuration:
+    map-underscore-to-camel-case: true
+  # 已迁移到 Nacos 的 library-borrow.yaml
+#  configuration:
+#    map-underscore-to-camel-case: true
+
+# 已迁移到 Nacos 的 common-logging.yaml
+#logging:
+#  level:
+#    com.zjgsu.zyw.mapper: debug
+#    com.zjgsu.zyw.service: info
+#    com.zjgsu.zyw.controller: info
+
+# 已迁移到 Nacos 的 library-borrow.yaml
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include: health,info,env,loggers,metrics
+#  endpoint:
+#    health:
+#      show-details: always
+
+
+
+

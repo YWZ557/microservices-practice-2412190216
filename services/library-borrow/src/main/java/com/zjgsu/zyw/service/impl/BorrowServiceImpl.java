@@ -16,6 +16,7 @@ import com.zjgsu.zyw.enity.BorrowRecord;
 import com.zjgsu.zyw.enity.User;
 import com.zjgsu.zyw.exception.BaseException;
 import com.zjgsu.zyw.mapper.BorrowMapper;
+import com.zjgsu.zyw.message.BorrowCreated;
 import com.zjgsu.zyw.message.BorrowMessage;
 import com.zjgsu.zyw.result.PageResult;
 import com.zjgsu.zyw.result.Result;
@@ -27,6 +28,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
@@ -35,9 +37,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 
 @Service
@@ -54,6 +58,8 @@ public class BorrowServiceImpl implements BorrowService {
     private DiscoveryClient discoveryClient;
     @Autowired
     private RestTemplate restTemplate;
+    @Autowired
+    private ApplicationEventPublisher events;
 
 
     public List<BorrowRecordVO> getBorrowRecordById(Integer id) {
@@ -89,7 +95,17 @@ public class BorrowServiceImpl implements BorrowService {
         if (r == null || r.getCode() != 1) {
             throw new BaseException("更新图书状态失败");
         }
-
+        events.publishEvent(BorrowCreated.builder()
+                .eventId(UUID.randomUUID().toString())
+                .type("BorrowCreated")
+                .occurredAt(Instant.now().toString())
+                .borrowRecordId(borrowRecord.getId())
+                .readerId(borrowRecord.getReaderId())
+                .bookId(borrowRecord.getBookId())
+                .borrowDate(borrowRecord.getBorrowDate())
+                .dueDate(borrowRecord.getDueDate())
+                .status(borrowRecord.getStatus())
+                .build());
 
     }
 

@@ -1,9 +1,30 @@
 spring:
   cloud:
     nacos:
+      # 本地 Nacos：nacos1 容器，8848 映射到宿主机 8848，控制台 18080
+      server-addr: 127.0.0.1:8848
       username: nacos
       password: "123456"
+      discovery:
+        server-addr: 127.0.0.1:8848
+        username: nacos
+        password: "123456"
+      config:
+        server-addr: 127.0.0.1:8848
+        username: nacos
+        password: "123456"
 
 zyw:
   jwt:
     secret: zjgsu-library-management-system-secret-key-2026
+    # Nacos 拉不到 library-gateway.yaml 时的本地兜底，避免 JwtTool 构造器拆箱 NPE
+    expire-minutes: 120
+  auth:
+    # 本地兜底白名单，缺了它所有请求都要带 Token，登录接口会进不去
+    exclude-paths:
+      - /admin/login
+      - /reader/login
+      - /reader/loginout
+      - /admin/loginout
+      - /actuator/**
+      - /reader/register

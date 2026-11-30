@@ -19,10 +19,15 @@ spring:
     url: jdbc:mysql://${sky.datasource.host}:${sky.datasource.port}/${sky.datasource.database}?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
     username: ${sky.datasource.username}
     password: ${sky.datasource.password}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:127.0.0.1}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:rabbit}
+    password: ${RABBITMQ_PASSWORD:123}
   cloud:
     nacos:
       username: ${NACOS_USERNAME:nacos}
-      password: ${NACOS_PASSWORD}
+      password: ${NACOS_PASSWORD:123456}
       discovery:
         server-addr: 127.0.0.1:8848
         group: PERSONAL_GROUP
@@ -30,7 +35,7 @@ spring:
       config:
         server-addr: 127.0.0.1:8848
         username: ${NACOS_USERNAME:nacos}
-        password: ${NACOS_PASSWORD}
+        password: "123456"
         group: ${spring.profiles.active:dev}
         namespace: ${NACOS_NAMESPACE:}
     # 已迁移到 Nacos 的 library-borrow.yaml

@@ -4,12 +4,16 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Data
 @Component
 @ConfigurationProperties(prefix = "zyw.auth")
 public class AuthProperties {
-    private List<String> includePaths;
-    private List<String> excludePaths;
+
+    private List<String> includePaths = new ArrayList<>();
+
+
+    private List<String> excludePaths = new ArrayList<>();
 }

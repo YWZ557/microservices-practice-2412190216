@@ -17,5 +17,6 @@
         <module>library-gateway</module>
         <module>library-book</module>
         <module>library-borrow</module>
+        <module>library-notification</module>
     </modules>
 </project>

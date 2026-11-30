@@ -22,11 +22,13 @@ spring:
   cloud:
     nacos:
       username: ${NACOS_USERNAME:nacos}
-      password: ${NACOS_PASSWORD}
+      password: ${NACOS_PASSWORD:123456}
       config:
         server-addr: 127.0.0.1:8848
         group: ${spring.profiles.active:dev}
         namespace: ${NACOS_NAMESPACE:}
+        username: ${NACOS_USERNAME:nacos}
+        password: "123456"
       discovery:
         server-addr: 127.0.0.1:8848
         group: PERSONAL_GROUP

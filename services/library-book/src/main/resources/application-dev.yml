@@ -10,8 +10,18 @@ sky:
 spring:
   cloud:
     nacos:
+      # 本地 Nacos：nacos1 容器，8848 映射到宿主机 8848，控制台 18080
+      server-addr: 127.0.0.1:8848
       username: nacos
       password: "123456"
+      discovery:
+        server-addr: 127.0.0.1:8848
+        username: nacos
+        password: "123456"
+      config:
+        server-addr: 127.0.0.1:8848
+        username: nacos
+        password: "123456"
 
 zyw:
   jwt:

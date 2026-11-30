@@ -7,7 +7,7 @@
     </select>
 
 
-    <insert id="createRecord" parameterType="com.zjgsu.zyw.enity.BorrowRecord">
+    <insert id="createRecord" parameterType="com.zjgsu.zyw.enity.BorrowRecord" useGeneratedKeys="true" keyProperty="id">
         insert into borrow_record
         <set>
             <if test="bookId != null" >book_id = #{bookId},</if>

@@ -71,9 +71,14 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
         return chain.filter(serverWebExchange);
     }
 
-    private boolean isExclude(String string) {
-        for(String path:authProperties.getExcludePaths()){
-            if (antPathMatcher.match(path,string)) {
+    private boolean isExclude(String path) {
+        List<String> excludePaths = authProperties.getExcludePaths();
+        if (excludePaths == null || excludePaths.isEmpty()) {
+            // 配置缺失时不做放行，宁可拒绝也不要 500
+            return false;
+        }
+        for (String pattern : excludePaths) {
+            if (antPathMatcher.match(pattern, path)) {
                 return true;
             }
         }

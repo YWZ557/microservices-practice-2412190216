@@ -12,5 +12,7 @@ import java.time.Duration;
 @ConfigurationProperties(prefix = "zyw.jwt")
 public class JwtProperties {
     private String secret;
-    private Long expireMinutes;
+
+    /** 有效期（分钟），未配置时默认 120，避免 Long 拆箱 NPE */
+    private Long expireMinutes = 120L;
 }

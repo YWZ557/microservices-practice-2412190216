@@ -1,5 +1,5 @@
 -- ============================================================
--- 容器初始化：一次创建三个独立数据库、三个账号及各自表
+-- 容器初始化：一次创建四个独立数据库、四个账号及各自表
 -- 该脚本由 MySQL 容器首次启动时执行
 -- 本地重复执行也安全
 -- ============================================================
@@ -10,6 +10,8 @@ CREATE DATABASE IF NOT EXISTS library_book
     DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 CREATE DATABASE IF NOT EXISTS library_borrow
     DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+CREATE DATABASE IF NOT EXISTS library_notification
+    DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 
 CREATE USER IF NOT EXISTS 'user_svc'@'%' IDENTIFIED BY 'user_pass';
 ALTER USER 'user_svc'@'%' IDENTIFIED BY 'user_pass';
@@ -17,10 +19,13 @@ CREATE USER IF NOT EXISTS 'book_svc'@'%' IDENTIFIED BY 'book_pass';
 ALTER USER 'book_svc'@'%' IDENTIFIED BY 'book_pass';
 CREATE USER IF NOT EXISTS 'borrow_svc'@'%' IDENTIFIED BY 'borrow_pass';
 ALTER USER 'borrow_svc'@'%' IDENTIFIED BY 'borrow_pass';
+CREATE USER IF NOT EXISTS 'notification_svc'@'%' IDENTIFIED BY 'notification_pass';
+ALTER USER 'notification_svc'@'%' IDENTIFIED BY 'notification_pass';
 
 GRANT ALL PRIVILEGES ON library_user.* TO 'user_svc'@'%';
 GRANT ALL PRIVILEGES ON library_book.* TO 'book_svc'@'%';
 GRANT ALL PRIVILEGES ON library_borrow.* TO 'borrow_svc'@'%';
+GRANT ALL PRIVILEGES ON library_notification.* TO 'notification_svc'@'%';
 FLUSH PRIVILEGES;
 
 -- ---------------- 读者库 ----------------
@@ -85,3 +90,24 @@ CREATE TABLE IF NOT EXISTS borrow_record (
 INSERT INTO borrow_record (id, book_id, reader_id, borrow_date, due_date, return_date, status, overdue_days, fine_amount)
 VALUES (1, 3, 2, '2026-10-01', '2026-12-31', NULL, 'BORROWED', 0, 0)
 ON DUPLICATE KEY UPDATE status = VALUES(status);
+
+-- ---------------- 通知库 ----------------
+USE library_notification;
+
+CREATE TABLE IF NOT EXISTS notification (
+    id               BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
+    event_id         VARCHAR(64)  NOT NULL COMMENT '事件幂等键，唯一',
+    type             VARCHAR(32)  NOT NULL COMMENT 'BorrowCreated/BorrowOverdue',
+    reader_id        INT          NOT NULL COMMENT '读者 ID，逻辑关联 library_user.reader.id',
+    book_id          INT          DEFAULT NULL COMMENT '图书 ID，逻辑关联 library_book.book.id',
+    borrow_record_id INT          DEFAULT NULL COMMENT '借阅记录 ID，逻辑关联 library_borrow.borrow_record.id',
+    title            VARCHAR(64)  NOT NULL COMMENT '标题',
+    content          VARCHAR(255) NOT NULL COMMENT '正文',
+    read_flag        TINYINT      NOT NULL DEFAULT 0 COMMENT '0 未读 / 1 已读',
+    read_at          DATETIME     DEFAULT NULL COMMENT '阅读时间，未读为 NULL',
+    created_at       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_event_id (event_id),
+    KEY idx_reader_created (reader_id, created_at),
+    KEY idx_reader_unread (reader_id, read_flag)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='站内通知表';

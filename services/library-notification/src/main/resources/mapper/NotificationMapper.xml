@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zjgsu.zyw.mapper.NotificationMapper">
+
+    <select id="countByEventId" resultType="int">
+        select count(1) from notification where event_id = #{eventId}
+    </select>
+
+    <insert id="insert" parameterType="com.zjgsu.zyw.enity.Notification"
+            useGeneratedKeys="true" keyProperty="id">
+        insert into notification
+            (event_id, type, reader_id, book_id, borrow_record_id,
+             title, content, read_flag, read_at, created_at)
+        values
+            (#{eventId}, #{type}, #{readerId}, #{bookId}, #{borrowRecordId},
+             #{title}, #{content}, #{readFlag}, #{readAt}, #{createdAt})
+    </insert>
+
+    <select id="listByReaderId" resultType="com.zjgsu.zyw.enity.Notification">
+        select id, event_id, type, reader_id, book_id, borrow_record_id,
+               title, content, read_flag, read_at, created_at
+        from notification
+        where reader_id = #{readerId}
+        order by created_at desc, id desc
+    </select>
+</mapper>
