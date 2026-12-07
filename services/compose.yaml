@@ -6,6 +6,8 @@ x-app-env: &app-env
   SKY_DATASOURCE_HOST: mysql
   SKY_DATASOURCE_PORT: "3306"
   SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: nacos:8848
+  # SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: 127.0.0.1:8848  # 已注释：原配置在容器内指向自身导致连不上 Nacos
+  SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: nacos:8848
   SPRING_CLOUD_NACOS_DISCOVERY_GROUP: PERSONAL_GROUP
   SPRING_CLOUD_NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
   SPRING_CLOUD_NACOS_PASSWORD: ${NACOS_PASSWORD:?请先在 services/.env 中设置 NACOS_PASSWORD}
@@ -14,6 +16,10 @@ x-app-env: &app-env
   NACOS_PASSWORD: ${NACOS_PASSWORD:?请先在 services/.env 中设置 NACOS_PASSWORD}
   # dev profile 使用 application-dev.yml 中的本地密钥；test profile 需要设置该变量
   JWT_SECRET: ${JWT_SECRET:-}
+  # 原 Nacos 配置可能把 expire-minutes 绑定为 null，这里用环境变量兜底
+  ZYW_JWT_EXPIRE_MINUTES: "120"
+  # 原 application.yaml 把 map-underscore-to-camel-case 注释并迁到 Nacos，本地容器用环境变量兜底
+  MYBATIS_CONFIGURATION_MAP_UNDERSCORE_TO_CAMEL_CASE: "true"
 
 services:
 
@@ -173,7 +179,7 @@ services:
       args:
         MODULE: library-borrow
     image: library/library-borrow:week08
-    container_name: library-monolith-borrow
+    # container_name: library-monolith-borrow  # 已注释：固定容器名会阻止扩容到两个实例
     restart: unless-stopped
     depends_on:
       mysql:
@@ -195,8 +201,10 @@ services:
       RABBITMQ_PORT: "5672"
       RABBITMQ_USER: ${RABBITMQ_USER:-rabbit}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-rabbit123456}
-    ports:
-      - "${BORROW_SERVICE_PORT:-8083}:8083"
+    # ports:                                   # 已注释：固定宿主端口 8083 会阻止第二个实例启动
+    #   - "${BORROW_SERVICE_PORT:-8083}:8083"
+    expose:
+      - "8083"
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8083'"]
       interval: 15s

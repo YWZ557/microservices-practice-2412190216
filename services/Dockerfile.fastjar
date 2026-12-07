@@ -1,0 +1,11 @@
+# 临时构建文件：使用本地已打包 jar 生成镜像，避免容器内 Maven 下载依赖
+FROM eclipse-temurin:25-jre
+WORKDIR /app
+ARG MODULE
+RUN useradd -r -m -d /home/appuser -u 1001 appuser \
+    && mkdir -p /home/appuser/logs/nacos \
+    && chown -R appuser:appuser /home/appuser
+COPY ${MODULE}/target/${MODULE}-*.jar /app/app.jar
+RUN chown appuser:appuser /app/app.jar
+USER appuser
+ENTRYPOINT ["sh", "-c", "export SPRING_CLOUD_NACOS_DISCOVERY_IP=$(hostname -i | awk '{print $1}'); exec java -jar /app/app.jar"]

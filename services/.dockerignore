@@ -1,4 +1,10 @@
-**/target
+# **/target                      # 已注释：fastjar 镜像需要 target/*.jar 进入构建上下文
+**/target/classes/
+**/target/test-classes/
+**/target/generated-sources/
+**/target/maven-status/
+**/target/surefire-reports/
+**/*.jar.original
 **/nacos
 **/*.log
 **/.idea
